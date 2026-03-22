@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Mama</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6F0;
+    --warm-white: #FDF9F4;
+    --blush: #E8C4B8;
+    --rose: #C4796A;
+    --deep-rose: #8B4A3F;
+    --gold: #C9A96E;
+    --gold-light: #E8D5A3;
+    --sage: #8A9E8C;
+    --text-dark: #2C1810;
+    --text-mid: #6B4A3A;
+    --text-light: #A0826D;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--cream);
+    font-family: 'Raleway', sans-serif;
+    color: var(--text-dark);
+    overflow: hidden;
+  }
+
+  /* ─── SCENE SYSTEM ─── */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+    overflow: hidden;
+  }
+  .scene.active { opacity: 1; pointer-events: all; }
+
+  /* ─── PETAL BACKGROUND ─── */
+  .petals-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    width: 12px; height: 16px;
+    background: var(--blush);
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ─── SCENE 0: WELCOME DOOR ─── */
+  #scene-door {
+    background: linear-gradient(160deg, #FDF6EE 0%, #F5E6D8 60%, #EDD5C0 100%);
+    flex-direction: column;
+    text-align: center;
+    z-index: 10;
+  }
+  .door-outer {
+    position: relative;
+    width: min(380px, 88vw);
+    background: linear-gradient(180deg, #D4956A 0%, #B87040 100%);
+    border-radius: 160px 160px 8px 8px;
+    padding: 60px 40px 50px;
+    box-shadow: 0 30px 80px rgba(100,50,20,0.25), inset 0 1px 0 rgba(255,220,170,0.3);
+    cursor: pointer;
+    transform: scale(1);
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1), box-shadow 0.4s;
+  }
+  .door-outer:hover { transform: scale(1.03); box-shadow: 0 40px 100px rgba(100,50,20,0.3), inset 0 1px 0 rgba(255,220,170,0.3); }
+  .door-panel {
+    position: absolute; inset: 16px;
+    border: 1.5px solid rgba(255,200,140,0.35);
+    border-radius: 150px 150px 4px 4px;
+    pointer-events: none;
+  }
+  .door-wreath {
+    font-size: 52px; margin-bottom: 16px; display: block;
+    animation: bobble 3s ease-in-out infinite;
+  }
+  @keyframes bobble { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .door-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px,6vw,40px);
+    font-weight: 300;
+    color: #FFF5E8;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .door-sub {
+    font-family: 'Raleway', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,235,200,0.92);
+    margin-bottom: 16px;
+  }
+  .door-cafe {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px,4vw,28px);
+    font-weight: 400;
+    font-style: italic;
+    color: rgba(255,235,200,0.95);
+    letter-spacing: 0.08em;
+    margin-bottom: 22px;
+  }
+  .door-knob {
+    width: 18px; height: 18px;
+    background: radial-gradient(circle at 35% 35%, #FFE099, #C9A020);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .door-cta {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,235,200,0.6);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+  .door-step {
+    position: absolute; bottom: -60px; left: 0; right: 0;
+    text-align: center;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  /* ─── NAV BAR (scenes 1+) ─── */
+  .nav-bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 56px;
+    background: rgba(250,246,240,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(196,121,106,0.15);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    z-index: 100;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s;
+  }
+  .nav-bar.visible { opacity: 1; pointer-events: all; }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 400; font-style: italic;
+    color: var(--deep-rose); letter-spacing: 0.06em;
+  }
+  .nav-steps {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--blush);
+    cursor: pointer; transition: all 0.3s;
+  }
+  .nav-dot.done { background: var(--rose); }
+  .nav-dot.current { background: var(--deep-rose); transform: scale(1.4); }
+  .nav-time {
+    font-size: 11px; letter-spacing: 0.12em;
+    color: var(--text-light);
+  }
+
+  /* ─── CONTENT WRAPPER ─── */
+  .content-wrap {
+    width: min(760px, 94vw);
+    max-height: calc(100vh - 80px);
+    margin-top: 56px;
+    overflow-y: auto;
+    padding: 32px 16px 32px;
+    scrollbar-width: none;
+  }
+  .content-wrap::-webkit-scrollbar { display: none; }
+
+  /* ─── SCENE HEADER STYLE ─── */
+  .scene-eyebrow {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px; text-align: center;
+  }
+  .scene-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(30px, 6vw, 52px);
+    font-weight: 300; line-height: 1.1;
+    color: var(--deep-rose); text-align: center;
+    margin-bottom: 10px;
+  }
+  .scene-tagline {
+    font-size: 13px; font-weight: 300; letter-spacing: 0.06em;
+    color: var(--text-light); text-align: center;
+    margin-bottom: 36px; line-height: 1.7;
+  }
+  .gold-rule {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 auto 32px; width: fit-content;
+  }
+  .gold-rule span { width: 48px; height: 1px; background: var(--gold-light); }
+  .gold-rule i { font-size: 14px; color: var(--gold); font-style: normal; }
+
+  /* ─── BREAKFAST MENU CARDS ─── */
+  .menu-section-label {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--sage); margin-bottom: 12px; padding-left: 2px;
+  }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  @media(max-width:560px){ .menu-grid { grid-template-columns: 1fr; } }
+
+  .menu-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 14px;
+    padding: 20px 20px 16px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+    position: relative; overflow: hidden;
+  }
+  .menu-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(232,196,184,0.15) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .menu-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 48px rgba(139,74,63,0.12); border-color: rgba(196,121,106,0.3); }
+  .menu-card:hover::before { opacity: 1; }
+  .menu-card.selected { border-color: var(--rose); background: #FDF0EC; box-shadow: 0 0 0 2px var(--blush); }
+  .menu-card-icon { font-size: 26px; margin-bottom: 10px; }
+  .menu-card-tier {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 4px;
+  }
+  .menu-card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 400; color: var(--deep-rose);
+    margin-bottom: 6px; line-height: 1.2;
+  }
+  .menu-card-desc { font-size: 12px; font-weight: 300; color: var(--text-mid); line-height: 1.6; }
+
+  .drinks-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+  @media(max-width:480px){ .drinks-grid { grid-template-columns: 1fr; } }
+  .drink-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(138,158,140,0.2);
+    border-radius: 12px; padding: 16px 14px;
+    text-align: center; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .drink-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(138,158,140,0.15); border-color: var(--sage); }
+  .drink-card.selected { border-color: var(--sage); background: #F2F6F2; box-shadow: 0 0 0 2px rgba(138,158,140,0.3); }
+  .drink-icon { font-size: 24px; margin-bottom: 6px; }
+  .drink-name { font-size: 12px; font-weight: 500; color: var(--text-dark); margin-bottom: 3px; }
+  .drink-desc { font-size: 11px; font-weight: 300; color: var(--text-light); }
+
+  .confirm-btn {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+    color: #FDF6EE; border: none; border-radius: 50px;
+    padding: 16px 32px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; margin-top: 8px;
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 8px 32px rgba(139,74,63,0.25);
+  }
+  .confirm-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 40px rgba(139,74,63,0.3); }
+  .confirm-btn:active { transform: scale(0.98); }
+
+  /* ─── ADVENTURE SCENE ─── */
+  .adventure-bowl {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.15);
+    border-radius: 50%;
+    width: min(260px, 70vw);
+    height: min(260px, 70vw);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    box-shadow: 0 20px 60px rgba(139,74,63,0.1), inset 0 -8px 24px rgba(232,196,184,0.2);
+    position: relative;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .adventure-bowl:hover { transform: scale(1.05); box-shadow: 0 28px 80px rgba(139,74,63,0.15); }
+  .bowl-text { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--text-light); font-style: italic; text-align: center; }
+  .bowl-icon { font-size: 40px; margin-bottom: 8px; }
+  .slips-peek {
+    position: absolute; bottom: -10px;
+    display: flex; gap: 4px; justify-content: center;
+  }
+  .slip-peek {
+    width: 36px; height: 50px; border-radius: 4px;
+    transform-origin: bottom center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .adventure-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .adv-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 14px; padding: 18px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateX(-20px);
+  }
+  .adv-card.revealed { opacity: 1; transform: translateX(0); transition: all 0.5s cubic-bezier(.34,1.56,.64,1); }
+  .adv-card:hover { transform: translateX(4px); box-shadow: 0 8px 32px rgba(139,74,63,0.1); }
+  .adv-card.picked { border-color: var(--rose); background: #FDF0EC; }
+  .adv-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+  .adv-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .adv-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--deep-rose); margin-bottom: 4px; }
+  .adv-desc { font-size: 12px; font-weight: 300; color: var(--text-mid); line-height: 1.6; margin-bottom: 6px; }
+  .adv-script {
+    font-size: 11px; font-style: italic; color: var(--sage);
+    border-left: 2px solid rgba(138,158,140,0.4); padding-left: 10px;
+    line-height: 1.6;
+  }
+  .adv-tag {
+    display: inline-block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .tag-r { background: rgba(138,158,140,0.15); color: var(--sage); }
+  .tag-e { background: rgba(196,121,106,0.12); color: var(--rose); }
+  .tag-f { background: rgba(201,169,110,0.15); color: #8A6A30; }
+  .tag-m { background: rgba(139,74,63,0.1); color: var(--deep-rose); }
+
+  /* ─── DINNER SCENE ─── */
+  .dinner-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media(max-width:500px){ .dinner-paths { grid-template-columns: 1fr; } }
+  .dinner-path {
+    background: var(--warm-white);
+    border: 1.5px solid rgba(196,121,106,0.15);
+    border-radius: 18px; padding: 24px 20px 20px;
+    cursor: pointer; text-align: center;
+    transition: all 0.35s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .dinner-path:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(139,74,63,0.12); }
+  .dinner-path.chosen { border-color: var(--rose); background: linear-gradient(160deg, #FDF0EC, #FAF6F0); box-shadow: 0 0 0 3px rgba(196,121,106,0.2); }
+  .path-icon { font-size: 44px; margin-bottom: 12px; }
+  .path-tier { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .path-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--deep-rose); margin-bottom: 8px; }
+  .path-desc { font-size: 12px; font-weight: 300; color: var(--text-mid); line-height: 1.6; margin-bottom: 10px; }
+  .path-tip { font-size: 11px; color: var(--text-light); background: rgba(232,196,184,0.2); border-radius: 8px; padding: 8px 10px; line-height: 1.5; }
+
+  .speech-box {
+    background: linear-gradient(135deg, #FDF0EC, #FAF6F0);
+    border: 1px solid rgba(196,121,106,0.2);
+    border-radius: 14px; padding: 24px 24px 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .speech-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .speech-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; font-weight: 300; font-style: italic;
+    color: var(--text-dark); line-height: 1.8;
+  }
+  .speech-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px; line-height: 0;
+    color: rgba(196,121,106,0.15);
+    position: absolute; top: 28px; left: 16px;
+    font-style: normal;
+  }
+
+  /* ─── TOUCHING MOMENTS ─── */
+  .touches-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .touch-item {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.1);
+    border-radius: 14px; padding: 18px 20px;
+    display: flex; align-items: flex-start; gap: 16px;
+    opacity: 0; transform: translateY(16px);
+  }
+  .touch-item.in { opacity: 1; transform: translateY(0); transition: all 0.6s ease; }
+  .touch-num-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blush), var(--rose));
+    color: white; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .touch-title { font-size: 14px; font-weight: 500; color: var(--text-dark); margin-bottom: 4px; }
+  .touch-desc { font-size: 12px; font-weight: 300; color: var(--text-mid); line-height: 1.6; }
+
+  /* ─── SCRIPTS SCENE ─── */
+  .script-cards { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+  .script-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 16px; padding: 22px 22px 18px;
+    position: relative; overflow: hidden;
+  }
+  .script-card::after {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--rose), var(--blush));
+    border-radius: 3px 0 0 3px;
+  }
+  .script-when { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rose); margin-bottom: 8px; }
+  .script-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 300; font-style: italic;
+    color: var(--text-dark); line-height: 1.8;
+  }
+
+  /* ─── FINAL SCENE ─── */
+  #scene-final {
+    background: linear-gradient(160deg, #FDF6EE 0%, #F5E0D0 50%, #EDD0BA 100%);
+    flex-direction: column; text-align: center;
+  }
+  .final-content { max-width: 480px; padding: 24px; }
+  .final-heart { font-size: 64px; animation: heartbeat 1.8s ease-in-out infinite; display: block; margin-bottom: 20px; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+  .final-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 7vw, 56px); font-weight: 300;
+    color: var(--deep-rose); margin-bottom: 12px; line-height: 1.1;
+  }
+  .final-para { font-size: 14px; font-weight: 300; color: var(--text-mid); line-height: 1.8; margin-bottom: 28px; }
+  .final-note {
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(196,121,106,0.2);
+    border-radius: 14px; padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .final-note-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-style: italic; font-weight: 300;
+    color: var(--deep-rose); line-height: 1.8;
+  }
+  .restart-btn {
+    display: inline-block;
+    background: transparent;
+    border: 1.5px solid rgba(196,121,106,0.4);
+    border-radius: 50px; padding: 12px 28px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--rose); cursor: pointer;
+    transition: all 0.3s;
+  }
+  .restart-btn:hover { background: rgba(196,121,106,0.08); border-color: var(--rose); }
+
+  /* ─── TRANSITION TOAST ─── */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--deep-rose); color: #FDF6EE;
+    border-radius: 50px; padding: 10px 22px;
+    font-size: 12px; letter-spacing: 0.1em;
+    box-shadow: 0 12px 40px rgba(139,74,63,0.3);
+    z-index: 200; opacity: 0;
+    transition: all 0.5s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ─── DOOR OPEN ANIMATION ─── */
+  @keyframes doorOpen {
+    0% { transform: perspective(800px) rotateY(0deg); }
+    100% { transform: perspective(800px) rotateY(-90deg); opacity: 0; }
+  }
+  .door-opening { animation: doorOpen 0.8s cubic-bezier(.55,.09,.68,.53) forwards; transform-origin: left center; }
+
+  /* ─── REVEAL ANIMATION ─── */
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { animation: revealUp 0.6s ease forwards; }
+  .reveal-delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .reveal-delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .reveal-delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+  /* Selected check */
+  .check-badge {
+    position: absolute; top: 10px; right: 10px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--rose); color: white;
+    font-size: 12px; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0);
+    transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .selected .check-badge, .chosen .check-badge, .picked .check-badge { opacity: 1; transform: scale(1); }
+
+  .bowl-revealed { display: none !important; }
+
+  /* ─── CHECKLIST ─── */
+  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  @media(max-width:400px){ .checklist { grid-template-columns: 1fr; } }
+  .chk-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 10px; padding: 10px 12px;
+    cursor: pointer; transition: all 0.2s;
+    user-select: none;
+  }
+  .chk-item:hover { border-color: rgba(196,121,106,0.3); background: #FDF5F2; }
+  .chk-item input[type=checkbox] { display: none; }
+  .chk-box {
+    width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
+    border: 1.5px solid rgba(196,121,106,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: white; background: transparent;
+    transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .chk-item:has(input:checked) .chk-box {
+    background: var(--rose); border-color: var(--rose);
+  }
+  .chk-item:has(input:checked) .chk-box::after { content: '✓'; }
+  .chk-item:has(input:checked) { border-color: var(--rose); background: #FDF0EC; }
+  .chk-icon { font-size: 18px; }
+  .chk-label { font-size: 13px; font-weight: 400; color: var(--text-dark); }
+
+  /* ─── QUIZ ─── */
+  .quiz-q-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .quiz-q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px,4vw,24px); font-weight: 300;
+    color: var(--deep-rose); line-height: 1.3; margin-bottom: 20px;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .quiz-opt {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.15);
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 14px; font-weight: 300; color: var(--text-dark);
+    cursor: pointer; transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+    text-align: left; display: flex; align-items: center; gap: 12px;
+  }
+  .quiz-opt:hover { transform: translateX(4px); border-color: rgba(196,121,106,0.35); box-shadow: 0 6px 20px rgba(139,74,63,0.08); }
+  .quiz-opt.correct { background: #F0F9F1; border-color: #7BB87D; color: #2E6B30; }
+  .quiz-opt.wrong { background: #FDF0EC; border-color: var(--rose); color: var(--deep-rose); }
+  .quiz-opt.reveal-correct { background: #F0F9F1; border-color: #7BB87D; color: #2E6B30; }
+  .quiz-opt-letter {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(196,121,106,0.1); color: var(--rose);
+    font-size: 12px; font-weight: 500; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .quiz-opt.correct .quiz-opt-letter, .quiz-opt.reveal-correct .quiz-opt-letter { background: #C8E6C9; color: #2E6B30; }
+  .quiz-opt.wrong .quiz-opt-letter { background: rgba(196,121,106,0.2); }
+  .quiz-feedback {
+    font-size: 12px; font-style: italic; color: var(--sage);
+    padding: 10px 14px; background: rgba(138,158,140,0.08);
+    border-radius: 8px; margin-top: 4px; line-height: 1.6;
+    display: none;
+  }
+  .result-row {
+    background: var(--warm-white); border: 1px solid rgba(196,121,106,0.1);
+    border-radius: 12px; padding: 12px 16px; display: flex;
+    align-items: flex-start; gap: 10px;
+  }
+  .result-row-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+  .result-row-q { font-size: 12px; color: var(--text-light); margin-bottom: 2px; }
+  .result-row-a { font-size: 13px; font-weight: 500; color: var(--text-dark); }
+
+  /* ─── YEAR IN REVIEW ─── */
+  .yir-block {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 14px; padding: 16px 18px;
+  }
+  .yir-label {
+    font-size: 12px; font-weight: 500; color: var(--text-mid);
+    margin-bottom: 8px; line-height: 1.5;
+  }
+  .yir-input {
+    width: 100%; border: 1px solid rgba(196,121,106,0.15);
+    border-radius: 8px; padding: 10px 12px; resize: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; font-style: italic; color: var(--text-dark);
+    background: transparent; outline: none; line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  .yir-input:focus { border-color: var(--rose); }
+  .yir-input::placeholder { color: var(--text-light); font-style: italic; }
+
+  /* ─── SUMMARY ─── */
+  .summary-block {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,121,106,0.12);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .summary-block-title {
+    font-size: 12px; font-weight: 500; color: var(--text-dark);
+    margin-bottom: 6px;
+  }
+  .summary-block-body {
+    font-size: 13px; font-weight: 300; color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .sum-tag {
+    display: inline-block; background: rgba(196,121,106,0.1);
+    color: var(--rose); font-size: 12px; border-radius: 20px;
+    padding: 2px 10px; margin: 2px 3px 2px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- PETALS -->
+<div class="petals-bg" id="petals"></div>
+
+<!-- NAV -->
+<div class="nav-bar" id="nav-bar">
+  <div class="nav-logo">Café Lankala</div>
+  <div class="nav-steps" id="nav-steps"></div>
+  <div class="nav-time" id="nav-time">Your special day</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════ SCENE 0: DOOR ═══════════════ -->
+<div class="scene active" id="scene-door">
+  <div style="position:relative; text-align:center;">
+    <div class="door-outer" id="door-btn" onclick="openDoor()">
+      <div class="door-panel"></div>
+      <span class="door-wreath">🌸</span>
+      <div class="door-title">Happy Birthday,<br>Mom</div>
+      <div class="door-sub">From Ved &amp; Viv, with love</div>
+      <div class="door-cafe">Café Lankala</div>
+      <div class="door-knob"></div>
+      <div class="door-cta">knock to enter</div>
+    </div>
+    <div class="door-step">Your experience awaits inside</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE 1: BREAKFAST ════════════ -->
+<div class="scene" id="scene-breakfast">
+  <div class="content-wrap">
+    <div class="scene-eyebrow reveal reveal-delay-1">Good Morning · Café Lankala</div>
+    <div class="scene-heading reveal reveal-delay-2">What Do You Want for Breakfast?</div>
+    <div class="scene-tagline reveal reveal-delay-3">Check everything you want. I'll make it.</div>
+    <div class="gold-rule reveal reveal-delay-3"><span></span><i>☕</i><span></span></div>
+
+    <div class="menu-section-label">Food, pick whatever sounds good</div>
+    <div class="checklist" id="food-checklist">
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🥚</span><span class="chk-label">Eggs</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🍄</span><span class="chk-label">Sautéed Mushrooms</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🫑</span><span class="chk-label">Peppers & Onions</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🥞</span><span class="chk-label">Pancakes</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🍞</span><span class="chk-label">Toast</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🥑</span><span class="chk-label">Avocado</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🍓</span><span class="chk-label">Fresh Fruit</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🧇</span><span class="chk-label">Waffles</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🥔</span><span class="chk-label">Hash Browns</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🧀</span><span class="chk-label">Cheese Grits</span></label>
+    </div>
+
+    <div class="menu-section-label" style="margin-top:24px;">Drinks — check all you want</div>
+    <div class="checklist" id="drink-checklist">
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">☕</span><span class="chk-label">Coffee</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🍊</span><span class="chk-label">Orange Juice</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🍵</span><span class="chk-label">Tea</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🥛</span><span class="chk-label">Milk</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">💧</span><span class="chk-label">Water</span></label>
+      <label class="chk-item"><input type="checkbox" onchange="updateBreakfastBtn()"><span class="chk-box"></span><span class="chk-icon">🧃</span><span class="chk-label">Apple Juice</span></label>
+    </div>
+
+    <button class="confirm-btn" id="breakfast-btn" onclick="confirmBreakfast()" disabled style="opacity:0.5; cursor:not-allowed;">
+      That's My Order ✨
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE 2: ADVENTURE ══════════════ -->
+<div class="scene" id="scene-adventure">
+  <div class="content-wrap">
+    <div class="scene-eyebrow">Midday · Choose Your Path</div>
+    <div class="scene-heading">Your Adventure Awaits</div>
+    <div class="scene-tagline">Four slips are in the bowl. Pick what calls to you, or shake the bowl and let fate decide.</div>
+    <div class="gold-rule"><span></span><i>🎋</i><span></span></div>
+
+    <div id="bowl-wrap" style="text-align:center;">
+      <div class="adventure-bowl" onclick="revealAdventures()">
+        <div class="slips-peek">
+          <div class="slip-peek" style="background:#E8C4B8; transform:rotate(-12deg) translateY(-8px)"></div>
+          <div class="slip-peek" style="background:#C4796A; transform:rotate(-4deg) translateY(-14px)"></div>
+          <div class="slip-peek" style="background:#C9A96E; transform:rotate(4deg) translateY(-14px)"></div>
+          <div class="slip-peek" style="background:#8A9E8C; transform:rotate(12deg) translateY(-8px)"></div>
+        </div>
+        <div class="bowl-icon">🎋</div>
+        <div class="bowl-text">Tap to open<br>the adventure bowl</div>
+      </div>
+      <div style="margin-top:16px; font-size:12px; color:var(--text-light);">Tap the bowl to see your options</div>
+    </div>
+
+    <div class="adventure-cards" id="adv-cards" style="display:none;">
+      <div style="font-size:11px; color:var(--text-light); text-align:center; margin-bottom:14px; letter-spacing:0.08em;">Pick as many as you want. It's your day 🌸</div>
+      <div class="adv-card" onclick="pickAdventure(this, 'The Spa Corner')">
+        <div class="adv-icon">💆</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option A · Relaxing</div>
+          <div class="adv-title">The Spa Corner</div>
+          <div class="adv-desc">Hand or foot massage, soft music, candle lit. Just relax.</div>
+          <div class="adv-script">"We turn the living room into a little sanctuary. Your only job is to do nothing."</div>
+          <span class="adv-tag tag-r" style="margin-top:6px; display:inline-block;">Relaxing</span>
+        </div>
+      </div>
+      <div class="adv-card" onclick="pickAdventure(this, 'Movie Night')">
+        <div class="adv-icon">🎬</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option B · Cozy</div>
+          <div class="adv-title">Movie Night</div>
+          <div class="adv-desc">Your pick, fresh popcorn, blanket, no phones.</div>
+          <div class="adv-script">"We watch your favorite movie. Blankets included, tissues optional."</div>
+          <span class="adv-tag tag-e" style="margin-top:6px; display:inline-block;">Cozy</span>
+        </div>
+      </div>
+      <div class="adv-card" onclick="pickAdventure(this, 'The Stroll')">
+        <div class="adv-icon">🌿</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option C · Peaceful</div>
+          <div class="adv-title">The Stroll</div>
+          <div class="adv-desc">Slow walk outside, no destination, good conversation.</div>
+          <div class="adv-script">"We walk somewhere slow, no phones, just us talking."</div>
+          <span class="adv-tag tag-e" style="margin-top:6px; display:inline-block;">Peaceful</span>
+        </div>
+      </div>
+      <div class="adv-card" onclick="pickAdventure(this, 'Bowling')">
+        <div class="adv-icon">🎳</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option D · Fun</div>
+          <div class="adv-title">Bowling</div>
+          <div class="adv-desc">Strikes, silly celebrations, birthday outing.</div>
+          <div class="adv-script">"We head out, embarrass ourselves, and cheer each other on."</div>
+          <span class="adv-tag tag-f" style="margin-top:6px; display:inline-block;">Fun</span>
+        </div>
+      </div>
+      <div class="adv-card" onclick="pickAdventure(this, 'Pickleball with the Family')">
+        <div class="adv-icon">🏓</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option E · Active</div>
+          <div class="adv-title">Pickleball with the Family</div>
+          <div class="adv-desc">Get the whole family together for a game. Easy to learn, hard to stop.</div>
+          <div class="adv-script">"We get everyone together and play pickleball. Your team always wins."</div>
+          <span class="adv-tag tag-f" style="margin-top:6px; display:inline-block;">Active</span>
+        </div>
+      </div>
+      <div class="adv-card" onclick="pickAdventure(this, 'Badminton')">
+        <div class="adv-icon">🏸</div>
+        <div style="flex:1;">
+          <div class="adv-label">Option F · Active</div>
+          <div class="adv-title">Badminton</div>
+          <div class="adv-desc">Backyard fun, no experience needed, just good vibes.</div>
+          <div class="adv-script">"We set up in the backyard and play. Beginners welcome, laughing required."</div>
+          <span class="adv-tag tag-f" style="margin-top:6px; display:inline-block;">Active</span>
+        </div>
+      </div>
+      <button class="confirm-btn" id="adv-btn" onclick="confirmAdventure()" disabled style="opacity:0.5; cursor:not-allowed; margin-top:8px;">
+        These Are My Picks. Let's Go 🌿
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE 3: DINNER ══════════════════ -->
+<div class="scene" id="scene-dinner">
+  <div class="content-wrap">
+    <div class="scene-eyebrow">Evening · Dining Out</div>
+    <div class="scene-heading">Where Do You Want to Eat?</div>
+    <div class="scene-tagline">Pick one or a few. It's your birthday.</div>
+    <div class="gold-rule"><span></span><i>🕯</i><span></span></div>
+
+    <div class="dinner-paths">
+      <div class="dinner-path" onclick="selectPath(this, 'Razzoo\'s Cajun Cafe')">
+        <div class="check-badge">✓</div>
+        <div class="path-icon">🦐</div>
+        <div class="path-tier">Cajun · Concord Mills Blvd</div>
+        <div class="path-name">Razzoo's Cajun Cafe</div>
+        <div class="path-desc">Cajun shrimp, catfish, gumbo, gator bites.</div>
+        <div class="path-tip">⭐ 4.5 · 704-979-0222</div>
+      </div>
+      <div class="dinner-path" onclick="selectPath(this, '44 Mills Kitchen & Tap')">
+        <div class="check-badge">✓</div>
+        <div class="path-icon">🥩</div>
+        <div class="path-tier">American · Concord</div>
+        <div class="path-name">44 Mills Kitchen & Tap</div>
+        <div class="path-desc">Steak, shrimp & grits, truffle fries. Upscale comfort food.</div>
+        <div class="path-tip">⭐ 4.5 · 704-787-9655</div>
+      </div>
+      <div class="dinner-path" onclick="selectPath(this, 'Angeline\'s')">
+        <div class="check-badge">✓</div>
+        <div class="path-icon">🍝</div>
+        <div class="path-tier">Italian · Charlotte Uptown</div>
+        <div class="path-name">Angeline's</div>
+        <div class="path-desc">Pasta, fresh fish, bruschetta. Great birthday spot.</div>
+        <div class="path-tip">⭐ 4.7 · 704-445-2540</div>
+      </div>
+      <div class="dinner-path" onclick="selectPath(this, 'Rooster\'s Wood-Fired Kitchen')">
+        <div class="check-badge">✓</div>
+        <div class="path-icon">🔥</div>
+        <div class="path-tier">American · Charlotte Uptown</div>
+        <div class="path-name">Rooster's Wood-Fired Kitchen</div>
+        <div class="path-desc">Wood-fired chicken, NC trout, best tomato soup in Charlotte.</div>
+        <div class="path-tip">⭐ 4.5 · 704-370-7667</div>
+      </div>
+    </div>
+
+    <button class="confirm-btn" id="dinner-btn" onclick="confirmDinner()" disabled style="opacity:0.5; cursor:not-allowed;">
+      That's Where I Want to Go 🕯
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE 4: QUIZ ════════════════ -->
+<div class="scene" id="scene-touches">
+  <div class="content-wrap">
+    <div class="scene-eyebrow">Just For Fun · How Well Do You Know You?</div>
+    <div class="scene-heading">The Birthday Quiz</div>
+    <div class="scene-tagline">8 questions about your own life. Some are easy. Some might surprise you.</div>
+    <div class="gold-rule"><span></span><i>🌷</i><span></span></div>
+
+    <div id="quiz-wrap">
+      <div style="background:rgba(196,121,106,0.12);border-radius:50px;height:6px;margin-bottom:28px;overflow:hidden;">
+        <div id="quiz-progress" style="height:100%;background:linear-gradient(90deg,var(--blush),var(--rose));border-radius:50px;width:0%;transition:width 0.5s ease;"></div>
+      </div>
+      <div id="quiz-question-wrap"></div>
+      <div id="quiz-result" style="display:none;">
+        <div style="text-align:center;padding:20px 0 10px;">
+          <div style="font-size:52px;margin-bottom:14px;" id="result-emoji">🎉</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--deep-rose);margin-bottom:8px;" id="result-title">Wonderful!</div>
+          <div style="font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:6px;" id="result-score"></div>
+          <div style="font-size:12px;color:var(--text-light);margin-bottom:28px;" id="result-msg"></div>
+        </div>
+        <div id="result-review" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;"></div>
+        <button class="confirm-btn" onclick="goToScene('scene-scripts')">Continue, One More Surprise Awaits</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE 5: YEAR IN REVIEW ═══════════ -->
+<div class="scene" id="scene-scripts">
+  <div class="content-wrap">
+    <div class="scene-eyebrow">Looking Back · Looking Forward</div>
+    <div class="scene-heading">Your Year in Review</div>
+    <div class="scene-tagline">Take a quiet moment. Fill this in for yourself. Honestly, warmly, truly.</div>
+    <div class="gold-rule"><span></span><i>✨</i><span></span></div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px;">
+
+      <div class="yir-block">
+        <div class="yir-label">The best thing that happened to me this year was…</div>
+        <textarea class="yir-input" placeholder="Take your time with this one…" rows="2"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">Something I did this year that I'm quietly proud of…</div>
+        <textarea class="yir-input" placeholder="Big or small, it counts." rows="2"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">A person who made this year brighter…</div>
+        <textarea class="yir-input" placeholder="Name them. Tell them later." rows="2"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">Something I let go of this year and am glad I did…</div>
+        <textarea class="yir-input" placeholder="Worries, habits, things that weren't serving you…" rows="2"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">One word that describes the year I just had…</div>
+        <textarea class="yir-input" placeholder="Just one. Trust your gut." rows="1"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">Something I want more of in the year ahead…</div>
+        <textarea class="yir-input" placeholder="Joy, rest, adventure, connection…" rows="2"></textarea>
+      </div>
+
+      <div class="yir-block">
+        <div class="yir-label">A small dream I want to make real this year…</div>
+        <textarea class="yir-input" placeholder="Even if it feels far away, write it down." rows="2"></textarea>
+      </div>
+
+      <div class="yir-block" style="background:linear-gradient(135deg,rgba(232,196,184,0.18),rgba(201,169,110,0.1));border-color:rgba(196,121,106,0.25);">
+        <div class="yir-label" style="color:var(--rose);">If I could tell myself one thing at the start of last year…</div>
+        <textarea class="yir-input" placeholder="What would you whisper to her?" rows="3"></textarea>
+      </div>
+
+    </div>
+
+    <button class="confirm-btn" id="yir-done-btn" onclick="goToScene('scene-final')">
+      I am Done. Carry This Into the Year 🌸
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCENE FINAL ══════════════════════ -->
+<div class="scene" id="scene-final">
+  <div class="content-wrap" style="max-width:560px;">
+
+    <div style="text-align:center; padding: 8px 0 24px;">
+      <span style="font-size:52px; animation:heartbeat 1.8s ease-in-out infinite; display:block; margin-bottom:16px;">💛</span>
+      <div style="font-family:'Cormorant Garamond',serif; font-size:clamp(28px,6vw,44px); font-weight:300; color:var(--deep-rose); margin-bottom:8px;">I Love You, Mom.</div>
+      <div style="font-size:13px; font-weight:300; color:var(--text-mid); line-height:1.8; margin-bottom:6px;">I am so grateful for everything you do for us every single day.</div>
+      <div style="font-size:12px; color:var(--text-light); margin-bottom:28px;">With all our love, Ved and Viv 🌸</div>
+    </div>
+
+    <div style="font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; text-align:center;">Your Selections Today</div>
+
+    <div id="summary-wrap" style="display:flex; flex-direction:column; gap:12px; margin-bottom:28px;">
+
+      <div class="summary-block">
+        <div class="summary-block-title">🍳 Breakfast</div>
+        <div class="summary-block-body" id="sum-breakfast">Nothing selected yet.</div>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-title">🎋 Activities</div>
+        <div class="summary-block-body" id="sum-activities">Nothing selected yet.</div>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-title">🕯 Dinner</div>
+        <div class="summary-block-body" id="sum-dinner">Nothing selected yet.</div>
+      </div>
+
+    </div>
+
+    <div style="background:linear-gradient(135deg,#FDF0EC,#FAF6F0); border:1px solid rgba(196,121,106,0.2); border-radius:14px; padding:20px 22px; margin-bottom:24px; text-align:center;">
+      <div style="font-family:'Cormorant Garamond',serif; font-size:17px; font-style:italic; font-weight:300; color:var(--text-dark); line-height:1.8;">"Thank you for being our mom. Happy Birthday. We love you more than we can say."</div>
+    </div>
+
+    <button class="restart-btn" onclick="restart()" style="display:block; margin:0 auto;">Start Over</button>
+  </div>
+</div>
+
+<script>
+  // ─── STATE ───
+  const scenes = ['scene-door','scene-breakfast','scene-adventure','scene-dinner','scene-touches','scene-scripts','scene-final'];
+  const navScenes = ['scene-breakfast','scene-adventure','scene-dinner','scene-touches','scene-scripts'];
+  let currentScene = 'scene-door';
+  let selectedMain = null;
+  let selectedDrink = null;
+  let selectedAdventure = [];
+  let selectedPath = null;
+
+  // ─── PETALS ───
+  function createPetals() {
+    const c = document.getElementById('petals');
+    for(let i=0; i<18; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = Math.random()*100+'%';
+      p.style.animationDuration = (4+Math.random()*8)+'s';
+      p.style.animationDelay = (Math.random()*10)+'s';
+      p.style.opacity = Math.random()*0.5;
+      p.style.transform = `scale(${0.6+Math.random()*0.8})`;
+      const hue = Math.random();
+      p.style.background = hue > 0.5 ? '#E8C4B8' : hue > 0.25 ? '#D4A898' : '#C9A96E';
+      c.appendChild(p);
+    }
+  }
+  createPetals();
+
+  // ─── NAV ───
+  function updateNav() {
+    const nav = document.getElementById('nav-bar');
+    const idx = navScenes.indexOf(currentScene);
+    nav.classList.toggle('visible', currentScene !== 'scene-door' && currentScene !== 'scene-final');
+    const steps = document.getElementById('nav-steps');
+    steps.innerHTML = navScenes.map((s,i)=>{
+      let cls = 'nav-dot';
+      if(i < idx) cls += ' done';
+      if(i === idx) cls += ' current';
+      return `<div class="${cls}" onclick="navClick('${s}')"></div>`;
+    }).join('');
+  }
+
+  function navClick(s) {
+    const order = ['scene-breakfast','scene-adventure','scene-dinner','scene-touches','scene-scripts'];
+    const cur = order.indexOf(currentScene);
+    const target = order.indexOf(s);
+    if(target <= cur) goToScene(s);
+  }
+
+  // ─── SCENE TRANSITIONS ───
+  function goToScene(id) {
+    document.getElementById(currentScene).classList.remove('active');
+    currentScene = id;
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    updateNav();
+    if(id === 'scene-touches') initQuiz();
+    if(id === 'scene-final') buildSummary();
+    window.scrollTo?.(0,0);
+  }
+
+  function buildSummary() {
+    // Breakfast
+    const food = [...document.querySelectorAll('#food-checklist input:checked')]
+      .map(c => c.closest('.chk-item').querySelector('.chk-label').textContent);
+    const drinks = [...document.querySelectorAll('#drink-checklist input:checked')]
+      .map(c => c.closest('.chk-item').querySelector('.chk-label').textContent);
+    const allFood = [...food, ...drinks];
+    document.getElementById('sum-breakfast').innerHTML = allFood.length
+      ? allFood.map(f => `<span class="sum-tag">${f}</span>`).join('')
+      : '<span style="color:var(--text-light)">Nothing selected.</span>';
+
+    // Activities
+    document.getElementById('sum-activities').innerHTML = selectedAdventure.length
+      ? selectedAdventure.map(a => `<span class="sum-tag">${a}</span>`).join('')
+      : '<span style="color:var(--text-light)">Nothing selected.</span>';
+
+    // Dinner
+    document.getElementById('sum-dinner').innerHTML = selectedRestaurants.length
+      ? selectedRestaurants.map(r => `<span class="sum-tag">${r}</span>`).join('')
+      : '<span style="color:var(--text-light)">Nothing selected.</span>';
+  }
+
+  // ─── DOOR OPEN ───
+  function openDoor() {
+    const d = document.getElementById('door-btn');
+    d.classList.add('door-opening');
+    showToast('Welcome to Café Lankala 🌸');
+    setTimeout(()=>{ goToScene('scene-breakfast'); }, 700);
+  }
+
+  // ─── BREAKFAST ───
+  function updateBreakfastBtn() {
+    const anyFood = [...document.querySelectorAll('#food-checklist input')].some(c=>c.checked);
+    const anyDrink = [...document.querySelectorAll('#drink-checklist input')].some(c=>c.checked);
+    const btn = document.getElementById('breakfast-btn');
+    if(anyFood || anyDrink) {
+      btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
+    } else {
+      btn.disabled=true; btn.style.opacity='0.5'; btn.style.cursor='not-allowed';
+    }
+  }
+
+  function selectMain(el, name) {}
+  function selectDrink(el, name) {}
+  function checkBreakfast() {}
+
+  function confirmBreakfast() {
+    const food = [...document.querySelectorAll('#food-checklist input:checked')].map(c=>c.closest('.chk-item').querySelector('.chk-label').textContent);
+    const drinks = [...document.querySelectorAll('#drink-checklist input:checked')].map(c=>c.closest('.chk-item').querySelector('.chk-label').textContent);
+    const all = [...food, ...drinks];
+    showToast(`Got it, ${all.slice(0,3).join(', ')}${all.length>3?'...':''} coming right up ✨`);
+    setTimeout(()=>goToScene('scene-adventure'), 1000);
+  }
+
+  // ─── ADVENTURE ───
+  function revealAdventures() {
+    document.getElementById('bowl-wrap').style.display = 'none';
+    const cards = document.getElementById('adv-cards');
+    cards.style.display = 'flex';
+    const items = cards.querySelectorAll('.adv-card');
+    items.forEach((c,i) => {
+      setTimeout(()=>{
+        c.classList.add('revealed');
+      }, i*120);
+    });
+  }
+
+  function pickAdventure(el, name) {
+    el.classList.toggle('picked');
+    if(el.classList.contains('picked')) {
+      if(!selectedAdventure.includes(name)) selectedAdventure.push(name);
+    } else {
+      selectedAdventure = selectedAdventure.filter(n=>n!==name);
+    }
+    const btn = document.getElementById('adv-btn');
+    if(selectedAdventure.length > 0) {
+      btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
+      btn.textContent = selectedAdventure.length === 1
+        ? 'This Is My Pick. Let\'s Go 🌿'
+        : `These ${selectedAdventure.length} Are My Picks. Let's Go 🌿`;
+    } else {
+      btn.disabled=true; btn.style.opacity='0.5'; btn.style.cursor='not-allowed';
+      btn.textContent = "These Are My Picks. Let's Go 🌿";
+    }
+  }
+
+  function confirmAdventure() {
+    const label = selectedAdventure.length === 1
+      ? `${selectedAdventure[0]} wonderful choice 🌿`
+      : `${selectedAdventure.length} activities chosen, what a day 🌿`;
+    showToast(label);
+    setTimeout(()=>goToScene('scene-dinner'), 1000);
+  }
+
+  // ─── DINNER ───
+  let selectedRestaurants = [];
+  function selectPath(el, name) {
+    el.classList.toggle('chosen');
+    if(el.classList.contains('chosen')) {
+      if(!selectedRestaurants.includes(name)) selectedRestaurants.push(name);
+    } else {
+      selectedRestaurants = selectedRestaurants.filter(n=>n!==name);
+    }
+    const btn = document.getElementById('dinner-btn');
+    if(selectedRestaurants.length > 0) {
+      btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
+    } else {
+      btn.disabled=true; btn.style.opacity='0.5'; btn.style.cursor='not-allowed';
+    }
+  }
+
+  function confirmDinner() {
+    showToast(selectedRestaurants.length === 1 ? `${selectedRestaurants[0]}, let's go! 🕯` : `${selectedRestaurants.length} spots picked, great choices 🕯`);
+    setTimeout(()=>goToScene('scene-touches'), 1000);
+  }
+
+  // ─── QUIZ ENGINE ───
+  const quizData = [
+    {
+      q: "What decade did you most enjoy in your life so far?",
+      opts: ["My 20s, wild and free", "My 30s, figuring it all out", "My 40s, knowing myself", "Right now is the best"],
+      correct: null, fun: true,
+      feedback: "Every decade has its own kind of beauty. Yours is the story of someone becoming."
+    },
+    {
+      q: "Which would you choose for a perfect day off?",
+      opts: ["A long nap and good TV", "A walk somewhere beautiful", "Cooking something new", "Being surrounded by family"],
+      correct: null, fun: true,
+      feedback: "There are no wrong answers here. Only the truest version of you."
+    },
+    {
+      q: "The meal you could eat every single day without ever getting tired of it?",
+      opts: ["Something rice-based", "Pasta or noodles", "Soup, always soup", "Whatever someone else cooked"],
+      correct: null, fun: true,
+      feedback: "Comfort food is one of life's most honest pleasures."
+    },
+    {
+      q: "If you could go back and tell your younger self one thing, you'd say…",
+      opts: ["It all works out, breathe", "Trust yourself more", "Worry less about others' opinions", "You're stronger than you think"],
+      correct: null, fun: true,
+      feedback: "Whatever you chose, you already know it's true. You've lived it."
+    },
+    {
+      q: "The thing that fills your energy back up faster than anything else is…",
+      opts: ["Quiet time alone", "Laughing with people I love", "A really good sleep", "Being in nature"],
+      correct: null, fun: true,
+      feedback: "Knowing what restores you is one of the most important things you can know."
+    },
+    {
+      q: "Which word has people most often used to describe you?",
+      opts: ["Strong", "Warm", "Funny", "Reliable"],
+      correct: null, fun: true,
+      feedback: "All four are beautiful. But the one you chose says something true about how you've shown up in the world."
+    },
+    {
+      q: "Your proudest role in life is…",
+      opts: ["Being a mother", "Being a friend", "Being someone who never gave up", "Being exactly who I am"],
+      correct: null, fun: true,
+      feedback: "Every one of these is a legacy. You're living all of them at once."
+    },
+    {
+      q: "When you imagine the year ahead, your heart most hopes for…",
+      opts: ["More laughter and lightness", "Real, deep rest", "A new adventure", "Closeness with the people I love"],
+      correct: null, fun: true,
+      feedback: "Write this one down somewhere. Let this birthday be the start of chasing it."
+    }
+  ];
+
+  let quizIdx = 0;
+  let quizAnswers = [];
+  let quizAnswered = false;
+
+  function initQuiz() {
+    quizIdx = 0; quizAnswers = []; quizAnswered = false;
+    document.getElementById('quiz-result').style.display = 'none';
+    document.getElementById('quiz-question-wrap').style.display = '';
+    renderQuizQ();
+  }
+
+  function renderQuizQ() {
+    const q = quizData[quizIdx];
+    const total = quizData.length;
+    document.getElementById('quiz-progress').style.width = (quizIdx/total*100)+'%';
+    const letters = ['A','B','C','D'];
+    const wrap = document.getElementById('quiz-question-wrap');
+    wrap.innerHTML = `
+      <div style="opacity:0;transform:translateY(16px);transition:all 0.4s ease;" id="q-inner">
+        <div class="quiz-q-label">Question ${quizIdx+1} of ${total}</div>
+        <div class="quiz-q-text">${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((o,i)=>`
+            <button class="quiz-opt" onclick="answerQuiz(${i})" id="qopt-${i}">
+              <span class="quiz-opt-letter">${letters[i]}</span>
+              ${o}
+            </button>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="qfeedback">${q.feedback}</div>
+      </div>`;
+    setTimeout(()=>{
+      const inner = document.getElementById('q-inner');
+      if(inner){ inner.style.opacity='1'; inner.style.transform='translateY(0)'; }
+    }, 30);
+    quizAnswered = false;
+  }
+
+  function answerQuiz(idx) {
+    if(quizAnswered) return;
+    quizAnswered = true;
+    const q = quizData[quizIdx];
+    quizAnswers.push({ q: q.q, chosen: q.opts[idx] });
+    const btn = document.getElementById('qopt-'+idx);
+    btn.classList.add('correct');
+    document.getElementById('qfeedback').style.display = 'block';
+    document.querySelectorAll('.quiz-opt').forEach(b=>b.style.pointerEvents='none');
+    setTimeout(()=>{
+      quizIdx++;
+      if(quizIdx < quizData.length) {
+        renderQuizQ();
+      } else {
+        showQuizResult();
+      }
+    }, 1600);
+  }
+
+  function showQuizResult() {
+    document.getElementById('quiz-progress').style.width = '100%';
+    document.getElementById('quiz-question-wrap').style.display = 'none';
+    const res = document.getElementById('quiz-result');
+    res.style.display = 'block';
+    document.getElementById('result-emoji').textContent = '🌸';
+    document.getElementById('result-title').textContent = 'All done!';
+    document.getElementById('result-score').textContent = `You answered all ${quizData.length} questions, and every answer was the right one.`;
+    document.getElementById('result-msg').textContent = 'Here\'s a little reminder of what you said about yourself today.';
+    const rev = document.getElementById('result-review');
+    rev.innerHTML = quizAnswers.map(a=>`
+      <div class="result-row">
+        <div class="result-row-icon">✦</div>
+        <div>
+          <div class="result-row-q">${a.q}</div>
+          <div class="result-row-a">${a.chosen}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2800);
+  }
+
+  // ─── RESTART ───
+  function restart() {
+    selectedMain=null; selectedDrink=null; selectedAdventure=[]; selectedPath=null; selectedRestaurants=[];
+    document.querySelectorAll('.menu-card, .drink-card, .adv-card, .dinner-path').forEach(el=>{
+      el.classList.remove('selected','chosen','picked');
+    });
+    document.querySelectorAll('#food-checklist input, #drink-checklist input').forEach(c=>c.checked=false);
+    ['breakfast-btn','adv-btn','dinner-btn'].forEach(id=>{
+      const b=document.getElementById(id);
+      if(b){b.disabled=true; b.style.opacity='0.5'; b.style.cursor='not-allowed';}
+    });
+    const ab = document.getElementById('adv-btn');
+    if(ab) ab.textContent = "These Are My Picks. Let's Go 🌿";
+    document.getElementById('door-btn').classList.remove('door-opening');
+    document.getElementById('adv-cards').style.display='none';
+    document.getElementById('bowl-wrap').style.display='';
+    document.querySelectorAll('.adv-card').forEach(c=>c.classList.remove('revealed'));
+    document.querySelectorAll('.yir-input').forEach(t=>t.value='');
+    goToScene('scene-door');
+    updateNav();
+  }
+
+  updateNav();
+</script>
+</body>
+</html>
